@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>경복궁 문화유산 탐방 앱 - 3단계 (완성)</title>
+
+  <!-- jQuery Mobile 1.4.5 CSS -->
+  <link rel="stylesheet" href="https://code.jquery.com/mobile/1.4.5/jquery.mobile-1.4.5.min.css">
+  <!-- jQuery 1.11.1 → jQuery Mobile 1.4.5 순서로 불러와야 함 -->
+  <script src="https://code.jquery.com/jquery-1.11.1.min.js"></script>
+  <script src="https://code.jquery.com/mobile/1.4.5/jquery.mobile-1.4.5.min.js"></script>
+
+  <style>
+    /* 헤더·푸터 색상 (단청 느낌의 짙은 녹색) */
+    .ui-header, .ui-footer {
+      background: #173f3a !important;
+      border-color: #173f3a !important;
+      color: #fff !important;
+      text-shadow: none !important;
+    }
+    .ui-footer h4 { font-size: 0.8em; }
+
+    /* 홈 화면 대표 영역 */
+    .hero {
+      background: linear-gradient(180deg, #a9d3e8 0%, #dbeef5 60%, #8fae9f 100%);
+      border-radius: 12px;
+      padding: 60px 16px 18px;
+      color: #fff;
+      text-shadow: 0 1px 3px rgba(0,0,0,0.5);
+      margin-bottom: 14px;
+    }
+    .hero h2 { margin: 0 0 4px; font-size: 1.3em; }
+    .hero p  { margin: 0; font-size: 0.85em; }
+
+    .guide { color: #666; font-size: 0.9em; line-height: 1.6; }
+
+    /* 소개 화면 본문 */
+    .palace-summary {
+      background: #f5f3ec;
+      border-left: 4px solid #8b2e2e;
+      padding: 10px 12px;
+      margin-bottom: 14px;
+      line-height: 1.6;
+    }
+    .ui-collapsible-content p,
+    .ui-collapsible-content li { line-height: 1.6; }
+
+    /* ---------- 2단계: 미디어 화면 ---------- */
+    .media-title {
+      text-align: center;
+      color: #1f5c50;
+      margin: 6px 0 14px;
+    }
+    .media-label {
+      background: #e6efe9;
+      border-left: 4px solid #2a7565;
+      color: #1f4a42;
+      font-weight: bold;
+      padding: 10px 14px;
+      margin: 18px 0 10px;
+    }
+    /* 유튜브 iframe을 16:9 비율로 화면 폭에 맞춤 */
+    .video-wrap {
+      position: relative;
+      width: 100%;
+      padding-top: 56.25%;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #000;
+    }
+    .video-wrap iframe {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      border: 0;
+    }
+    video, audio { width: 100%; display: block; }
+    video { border-radius: 10px; background: #000; }
+
+    /* 음악 화면 그림 영역 */
+    .music-art {
+      height: 160px;
+      margin-top: 14px;
+      border-radius: 10px;
+      background: linear-gradient(180deg, #c9dde0 0%, #dfe9e4 55%, #6e9aa0 56%, #5a8a92 100%);
+      position: relative;
+    }
+    .music-art::after {
+      content: "♪";
+      position: absolute;
+      right: 18px; top: 10px;
+      font-size: 2.4em;
+      color: rgba(255,255,255,0.85);
+    }
+    .media-note { color: #777; font-size: 0.8em; line-height: 1.6; margin-top: 10px; }
+
+    /* 이전·다음 버튼 */
+    .nav-buttons { display: flex; gap: 8px; margin-top: 14px; }
+    .nav-buttons a.ui-btn {
+      flex: 1;
+      margin: 0;
+      background: #2a7565 !important;
+      border-color: #2a7565 !important;
+      color: #fff !important;
+      text-shadow: none !important;
+    }
+    /* ---------- 3단계: 사진 갤러리 ---------- */
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);   /* 기본 2열 */
+      gap: 10px;
+    }
+    @media (min-width: 720px) {               /* 넓은 화면에서는 3열 */
+      .gallery-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    .gallery-item {
+      display: block;
+      background: #fff;
+      border: 1px solid #dfe3dd;
+      border-radius: 10px;
+      overflow: hidden;
+      text-decoration: none !important;
+      color: #1f4a42 !important;
+      cursor: pointer;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+      transition: box-shadow 0.25s ease, transform 0.25s ease;
+    }
+    .gallery-item .thumb {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      overflow: hidden;
+      background: #e6efe9;
+    }
+    .gallery-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;            /* 비율 유지하며 칸을 가득 채움 */
+      display: block;
+      transition: transform 0.35s ease, filter 0.35s ease;
+    }
+    /* hover 효과: 카드가 살짝 떠오르고 이미지 확대 */
+    .gallery-item:hover,
+    .gallery-item:focus {
+      transform: translateY(-3px);
+      box-shadow: 0 6px 14px rgba(23,63,58,0.25);
+    }
+    .gallery-item:hover img,
+    .gallery-item:focus img {
+      transform: scale(1.08);
+      filter: brightness(1.08);
+    }
+    .gallery-item .caption {
+      display: block;
+      padding: 8px 10px;
+      font-size: 0.85em;
+      font-weight: bold;
+    }
+
+    /* 팝업 */
+    #photoPopup { max-width: 92vw; }
+    #photoPopup .popup-img {
+      display: block;
+      max-width: 90vw;
+      max-height: 70vh;
+      width: auto;
+      height: auto;
+      object-fit: contain;          /* 원본 비율 그대로 전체 표시 */
+      margin: 0 auto;
+      background: #111;
+    }
+    #photoPopup .popup-title {
+      margin: 0;
+      padding: 12px 14px;
+      text-align: center;
+      font-size: 1.05em;
+      color: #173f3a;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===================== 홈 화면 ===================== -->
+  <div data-role="page" id="home">
+
+    <div data-role="header" data-position="fixed">
+      <h1>경복궁 문화유산 탐방 앱</h1>
+    </div>
+
+    <div role="main" class="ui-content">
+      <div class="hero">
+        <h2>서울의 궁궐, 모바일로 탐방하기</h2>
+        <p>이미지·영상·오디오를 다루는 jQuery Mobile 실습</p>
+      </div>
+
+      <p class="guide">목록에서 탐방할 콘텐츠를 선택하세요.</p>
+
+      <!-- 메뉴: listview -->
+      <ul data-role="listview" data-inset="true">
+        <li data-role="list-divider">탐방 메뉴</li>
+        <li>
+          <a href="#intro" data-transition="slide">
+            <h2>궁궐 소개</h2>
+            <p>역사 · 건축물 · 관람 예절</p>
+          </a>
+        </li>
+        <li>
+          <a href="#movie" data-transition="slide">
+            <h2>궁궐 영상</h2>
+            <p>유튜브 영상 · 로컬 MP4</p>
+          </a>
+        </li>
+        <li>
+          <a href="#music1" data-transition="slide">
+            <h2>궁궐 테마 음악</h2>
+            <p>MP3 오디오 2곡</p>
+          </a>
+        </li>
+        <li>
+          <a href="#gallery" data-transition="slide">
+            <h2>사진 갤러리</h2>
+            <p>경복궁 사진 12장</p>
+          </a>
+        </li>
+      </ul>
+    </div>
+
+    <div data-role="footer" data-position="fixed">
+      <h4>경복궁 문화유산 탐방 · jQuery Mobile 3단계 실습</h4>
+    </div>
+  </div>
+
+  <!-- ===================== 소개 화면 (1단계 그대로) ===================== -->
+  <div data-role="page" id="intro">
+
+    <div data-role="header" data-position="fixed">
+      <a href="#home" data-icon="back" data-direction="reverse">홈</a>
+      <h1>궁궐 소개</h1>
+    </div>
+
+    <div role="main" class="ui-content">
+      <div class="palace-summary">
+        <strong>경복궁(景福宮)</strong>은 조선 왕조의 법궁(정궁)으로,
+        서울 종로구에 있는 조선의 대표 궁궐입니다.
+      </div>
+
+      <!-- 역사 · 건축물 · 관람 예절 : collapsible-set -->
+      <div data-role="collapsible-set" data-inset="true">
+
+        <div data-role="collapsible" data-collapsed="false">
+          <h3>역사</h3>
+          <ul>
+            <li>1395년(태조 4년) 조선의 첫 법궁으로 창건되었습니다.</li>
+            <li>'경복(景福)'은 "큰 복을 누리라"는 뜻으로 정도전이 지은 이름입니다.</li>
+            <li>1592년 임진왜란 때 불타 오랫동안 폐허로 남았습니다.</li>
+            <li>1867년 흥선대원군 주도로 중건되었습니다.</li>
+            <li>일제강점기에 많은 전각이 헐렸고, 1990년부터 복원 사업이 진행 중입니다.</li>
+          </ul>
+        </div>
+
+        <div data-role="collapsible">
+          <h3>건축물</h3>
+          <ul>
+            <li><strong>광화문</strong> – 경복궁의 정문</li>
+            <li><strong>근정전</strong> – 즉위식·조회 등 국가 의식을 치르던 정전(국보)</li>
+            <li><strong>사정전</strong> – 왕이 일상 업무를 보던 편전</li>
+            <li><strong>강녕전 · 교태전</strong> – 왕과 왕비의 생활 공간(침전)</li>
+            <li><strong>경회루</strong> – 연회와 외국 사신 접대를 위한 누각(국보)</li>
+            <li><strong>향원정</strong> – 연못 가운데 섬에 세운 육각형 정자</li>
+          </ul>
+        </div>
+
+        <div data-role="collapsible">
+          <h3>관람 예절</h3>
+          <ul>
+            <li>전각 안이나 출입이 통제된 곳에는 들어가지 않습니다.</li>
+            <li>기둥 · 문 · 단청 등 문화유산을 만지거나 기대지 않습니다.</li>
+            <li>궁 안에서는 음식물 섭취와 흡연을 하지 않습니다.</li>
+            <li>큰 소리를 내지 않고 다른 관람객을 배려합니다.</li>
+            <li>쓰레기는 되가져가고, 지정된 관람로를 이용합니다.</li>
+          </ul>
+        </div>
+
+      </div>
+
+      <a href="#home" class="ui-btn ui-corner-all ui-icon-home ui-btn-icon-left"
+         data-direction="reverse">홈으로 돌아가기</a>
+    </div>
+
+    <div data-role="footer" data-position="fixed">
+      <h4>경복궁 문화유산 탐방 · jQuery Mobile 3단계 실습</h4>
+    </div>
+  </div>
+
+  <!-- ===================== 영상 화면 ===================== -->
+  <div data-role="page" id="movie">
+
+    <div data-role="header" data-position="fixed">
+      <a href="#home" data-icon="back" data-direction="reverse">홈</a>
+      <h1>경복궁 영상</h1>
+      <!-- data-rel="dialog" : 안내 페이지를 대화상자로 열기 -->
+      <a href="#mediaInfo" data-rel="dialog" data-transition="pop"
+         data-icon="info" class="ui-btn-right">안내</a>
+    </div>
+
+    <div role="main" class="ui-content">
+      <h2 class="media-title">경복궁 영상 감상</h2>
+
+      <div class="media-label">① 유튜브 영상 (iframe)</div>
+      <div class="video-wrap">
+        <!-- 경복궁 소개 영상 (YouTube: "Adventure: Gyeongbokgung Palace")
+             enablejsapi=1 이 있어야 pauseVideo 명령으로 정지할 수 있습니다. -->
+        <iframe id="ytPlayer"
+                src="https://www.youtube.com/embed/k05bZITA9z4?enablejsapi=1&amp;rel=0&amp;playsinline=1"
+                title="Adventure: Gyeongbokgung Palace"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                referrerpolicy="strict-origin-when-cross-origin"
+                allowfullscreen></iframe>
+      </div>
+
+      <div class="media-label">② 로컬 MP4 영상 (video 태그)</div>
+      <video controls preload="metadata">
+        <source src="media/gyeongbokgung.mp4" type="video/mp4">
+        이 브라우저는 video 태그를 지원하지 않습니다.
+      </video>
+
+      <p class="media-note">로컬 영상(media/gyeongbokgung.mp4)은 실습용으로 직접 제작한 10초 애니메이션입니다.</p>
+
+      <div class="nav-buttons">
+        <a href="#home" class="ui-btn ui-corner-all" data-direction="reverse">이전 · 홈</a>
+        <a href="#music1" class="ui-btn ui-corner-all" data-transition="slide">다음 · 음악</a>
+      </div>
+    </div>
+
+    <div data-role="footer" data-position="fixed">
+      <h4>경복궁 문화유산 탐방 · jQuery Mobile 3단계 실습</h4>
+    </div>
+  </div>
+
+  <!-- ===================== 음악 1 화면 ===================== -->
+  <div data-role="page" id="music1">
+
+    <div data-role="header" data-position="fixed">
+      <a href="#home" data-icon="home" data-direction="reverse">홈</a>
+      <h1>경복궁 음악 1</h1>
+      <a href="#mediaInfo" data-rel="dialog" data-transition="pop"
+         data-icon="info" class="ui-btn-right">안내</a>
+    </div>
+
+    <div role="main" class="ui-content">
+      <h2 class="media-title">궁궐 테마 음악 ①</h2>
+
+      <div class="media-label">첫 번째 교육용 연주곡</div>
+      <audio controls preload="metadata">
+        <source src="media/music1.mp3" type="audio/mpeg">
+        이 브라우저는 audio 태그를 지원하지 않습니다.
+      </audio>
+
+      <div class="music-art"></div>
+
+      <p class="media-note">실습을 위해 생성한 짧은 창작 연주곡(가야금풍)입니다. 전통 음악 원곡을 사용하지 않았습니다.</p>
+
+      <div class="nav-buttons">
+        <a href="#movie" class="ui-btn ui-corner-all"
+           data-transition="slide" data-direction="reverse">이전 · 영상</a>
+        <a href="#music2" class="ui-btn ui-corner-all" data-transition="slide">다음 음악</a>
+      </div>
+    </div>
+
+    <div data-role="footer" data-position="fixed">
+      <h4>경복궁 문화유산 탐방 · jQuery Mobile 3단계 실습</h4>
+    </div>
+  </div>
+
+  <!-- ===================== 음악 2 화면 ===================== -->
+  <div data-role="page" id="music2">
+
+    <div data-role="header" data-position="fixed">
+      <a href="#home" data-icon="home" data-direction="reverse">홈</a>
+      <h1>경복궁 음악 2</h1>
+      <a href="#mediaInfo" data-rel="dialog" data-transition="pop"
+         data-icon="info" class="ui-btn-right">안내</a>
+    </div>
+
+    <div role="main" class="ui-content">
+      <h2 class="media-title">궁궐 테마 음악 ②</h2>
+
+      <div class="media-label">두 번째 교육용 연주곡</div>
+      <audio controls preload="metadata">
+        <source src="media/music2.mp3" type="audio/mpeg">
+        이 브라우저는 audio 태그를 지원하지 않습니다.
+      </audio>
+
+      <div class="music-art"></div>
+
+      <p class="media-note">실습을 위해 생성한 짧은 창작 연주곡(대금풍)입니다. 전통 음악 원곡을 사용하지 않았습니다.</p>
+
+      <div class="nav-buttons">
+        <a href="#music1" class="ui-btn ui-corner-all"
+           data-transition="slide" data-direction="reverse">이전 음악</a>
+        <a href="#gallery" class="ui-btn ui-corner-all" data-transition="slide">다음 · 갤러리</a>
+      </div>
+    </div>
+
+    <div data-role="footer" data-position="fixed">
+      <h4>경복궁 문화유산 탐방 · jQuery Mobile 3단계 실습</h4>
+    </div>
+  </div>
+
+  <!-- ===================== 사진 갤러리 화면 ===================== -->
+  <div data-role="page" id="gallery">
+
+    <div data-role="header" data-position="fixed">
+      <a href="#home" data-icon="home" data-direction="reverse">홈</a>
+      <h1>경복궁 갤러리</h1>
+    </div>
+
+    <div role="main" class="ui-content">
+      <p class="guide">이미지 12개를 2열로 배치합니다. 사진을 선택하면 팝업에서 큰 이미지로 확인할 수 있습니다.</p>
+
+      <!-- 2열 반응형 그리드 (항목은 이벤트 위임으로 처리) -->
+      <div class="gallery-grid">
+        <a href="#" class="gallery-item" data-src="images/gallery01.jpg" data-name="01 · 광화문">
+          <div class="thumb"><img src="images/gallery01.jpg" alt="경복궁 광화문 사진" loading="lazy"></div>
+          <span class="caption">01 · 광화문</span>
+        </a>
+        <a href="#" class="gallery-item" data-src="images/gallery02.jpg" data-name="02 · 근정전">
+          <div class="thumb"><img src="images/gallery02.jpg" alt="경복궁 근정전 사진" loading="lazy"></div>
+          <span class="caption">02 · 근정전</span>
+        </a>
+        <a href="#" class="gallery-item" data-src="images/gallery03.jpg" data-name="03 · 경회루">
+          <div class="thumb"><img src="images/gallery03.jpg" alt="경복궁 경회루 사진" loading="lazy"></div>
+          <span class="caption">03 · 경회루</span>
+        </a>
+        <a href="#" class="gallery-item" data-src="images/gallery04.jpg" data-name="04 · 향원정">
+          <div class="thumb"><img src="images/gallery04.jpg" alt="경복궁 향원정 사진" loading="lazy"></div>
+          <span class="caption">04 · 향원정</span>
+        </a>
+        <a href="#" class="gallery-item" data-src="images/gallery05.jpg" data-name="05 · 흥례문">
+          <div class="thumb"><img src="images/gallery05.jpg" alt="경복궁 흥례문 사진" loading="lazy"></div>
+          <span class="caption">05 · 흥례문</span>
+        </a>
+        <a href="#" class="gallery-item" data-src="images/gallery06.jpg" data-name="06 · 궁궐 담장">
+          <div class="thumb"><img src="images/gallery06.jpg" alt="경복궁 궁궐 담장 사진" loading="lazy"></div>
+          <span class="caption">06 · 궁궐 담장</span>
+        </a>
+        <a href="#" class="gallery-item" data-src="images/gallery07.jpg" data-name="07 · 사정전">
+          <div class="thumb"><img src="images/gallery07.jpg" alt="경복궁 사정전 사진" loading="lazy"></div>
+          <span class="caption">07 · 사정전</span>
+        </a>
+        <a href="#" class="gallery-item" data-src="images/gallery08.jpg" data-name="08 · 강녕전">
+          <div class="thumb"><img src="images/gallery08.jpg" alt="경복궁 강녕전 사진" loading="lazy"></div>
+          <span class="caption">08 · 강녕전</span>
+        </a>
+        <a href="#" class="gallery-item" data-src="images/gallery09.jpg" data-name="09 · 교태전">
+          <div class="thumb"><img src="images/gallery09.jpg" alt="경복궁 교태전 사진" loading="lazy"></div>
+          <span class="caption">09 · 교태전</span>
+        </a>
+        <a href="#" class="gallery-item" data-src="images/gallery10.jpg" data-name="10 · 자경전">
+          <div class="thumb"><img src="images/gallery10.jpg" alt="경복궁 자경전 사진" loading="lazy"></div>
+          <span class="caption">10 · 자경전</span>
+        </a>
+        <a href="#" class="gallery-item" data-src="images/gallery11.jpg" data-name="11 · 건청궁">
+          <div class="thumb"><img src="images/gallery11.jpg" alt="경복궁 건청궁 사진" loading="lazy"></div>
+          <span class="caption">11 · 건청궁</span>
+        </a>
+        <a href="#" class="gallery-item" data-src="images/gallery12.jpg" data-name="12 · 집옥재">
+          <div class="thumb"><img src="images/gallery12.jpg" alt="경복궁 집옥재 사진" loading="lazy"></div>
+          <span class="caption">12 · 집옥재</span>
+        </a>
+      </div>
+
+      <div class="nav-buttons">
+        <a href="#music2" class="ui-btn ui-corner-all"
+           data-transition="slide" data-direction="reverse">이전 음악</a>
+        <a href="#home" class="ui-btn ui-corner-all" data-direction="reverse">처음 · 홈</a>
+      </div>
+    </div>
+
+    <!-- 큰 이미지를 보여줄 팝업 -->
+    <div data-role="popup" id="photoPopup" data-overlay-theme="b"
+         data-corners="true" data-tolerance="15,15">
+      <!-- 닫기 버튼 (data-rel="back") -->
+      <a href="#" data-rel="back"
+         class="ui-btn ui-corner-all ui-shadow ui-btn-a ui-icon-delete ui-btn-icon-notext ui-btn-right">닫기</a>
+      <img class="popup-img" src="" alt="">
+      <h3 class="popup-title"></h3>
+    </div>
+
+    <div data-role="footer" data-position="fixed">
+      <h4>경복궁 문화유산 탐방 · jQuery Mobile 3단계 실습</h4>
+    </div>
+  </div>
+
+  <!-- ===================== 미디어 안내 (dialog로 열리는 페이지) ===================== -->
+  <div data-role="page" id="mediaInfo">
+    <div data-role="header">
+      <h1>미디어 안내</h1>
+    </div>
+    <div role="main" class="ui-content">
+      <p>이 화면은 <code>data-rel="dialog"</code> 링크로 열린 대화상자입니다.</p>
+      <ul>
+        <li>다른 화면으로 이동하면 재생 중인 영상·음악이 자동으로 일시정지됩니다.</li>
+        <li>로컬 MP4·MP3 파일은 <code>media</code> 폴더에 들어 있습니다.</li>
+        <li>유튜브 영상은 인터넷 연결이 필요하며, Live Server(http://)로 열어야 재생됩니다.</li>
+      </ul>
+      <a href="#" data-rel="back" class="ui-btn ui-corner-all ui-btn-b">닫기</a>
+    </div>
+  </div>
+
+  <script>
+    // 한 페이지 안의 모든 미디어(video, audio, 유튜브 iframe)를 일시정지
+    function pauseMedia($page) {
+      // HTML5 video / audio → pause()
+      $page.find("video, audio").each(function () {
+        if (!this.paused) {
+          this.pause();
+        }
+      });
+
+      // 유튜브 iframe → postMessage로 pauseVideo 명령 전달 (enablejsapi=1 필요)
+      $page.find("iframe[src*='youtube.com']").each(function () {
+        if (this.contentWindow) this.contentWindow.postMessage(
+          JSON.stringify({ event: "command", func: "pauseVideo", args: [] }),
+          "*"
+        );
+      });
+    }
+
+    // 페이지가 바뀌어 이전 페이지가 숨겨지기 직전에 미디어 정지
+    // (dialog가 열릴 때도 아래쪽 페이지가 숨겨지므로 함께 정지됨)
+    $(document).on("pagebeforehide", "[data-role='page']", function () {
+      pauseMedia($(this));   // this = 지금 사라지는 페이지
+    });
+    // ---------- 3단계: 사진 갤러리 ----------
+    // 이벤트 위임: document에 한 번만 등록해 12개 항목 클릭을 모두 처리
+    $(document).on("click", "#gallery .gallery-item", function (e) {
+      e.preventDefault();
+
+      var src  = $(this).data("src");
+      var name = $(this).data("name");
+      var alt  = $(this).find("img").attr("alt");
+
+      var $popup = $("#photoPopup");
+      $popup.find(".popup-img").attr({ src: src, alt: alt });
+      $popup.find(".popup-title").text(name);
+
+      // 이미지가 로드된 뒤 열어야 팝업 위치가 정확함
+      $popup.find(".popup-img").one("load error", function () {
+        $popup.popup("open", { positionTo: "window", transition: "pop" });
+      });
+      // 캐시된 이미지는 load 이벤트가 안 올 수 있으므로 직접 발생
+      if ($popup.find(".popup-img")[0].complete) {
+        $popup.find(".popup-img").trigger("load");
+      }
+    });
+
+    // 팝업이 닫히면 이미지 비우기
+    $(document).on("popupafterclose", "#photoPopup", function () {
+      $(this).find(".popup-img").attr({ src: "", alt: "" });
+      $(this).find(".popup-title").text("");
+    });
+
+    // 갤러리 페이지를 떠날 때 팝업이 열려 있으면 닫기
+    $(document).on("pagebeforehide", "#gallery", function () {
+      $("#photoPopup").popup("close");
+    });
+  </script>
+
+</body>
+</html>

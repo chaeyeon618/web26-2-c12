@@ -1,0 +1,636 @@
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>Paw Diary - 반려동물 성장일기</title>
+
+    <!-- 1. 초기화 -->
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            font-family: '맑은 고딕', sans-serif;
+        }
+
+        a { text-decoration: none; }
+        li { list-style: none; }
+    </style>
+
+    <!-- 기본 클래스 -->
+    <style>
+        .pull-left { float: left; }
+        .pull-right { float: right; }
+    </style>
+
+    <!-- 2. 페이지 구성 -->
+    <style>
+        body {
+            width: 960px;
+            margin: 0 auto;
+            background: #F0E8DF;
+        }
+
+        #page-wrapper {
+            background: #FFFCF8;
+            margin: 40px 0;
+            padding: 10px 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 6px rgba(100, 100, 100, 0.2);
+        }
+    </style>
+
+    <!-- 3. 헤더 구성 -->
+    <style>
+        #main-header {
+            padding: 40px 50px;
+        }
+
+        .master-title {
+            font-size: 35px;
+            color: #79583E;
+        }
+
+        .master-description {
+            font-size: 15px;
+            color: #A18A75;
+            margin-top: 10px;
+        }
+    </style>
+
+    <!-- 4. 내비게이션 및 드롭다운 메뉴 -->
+    <style>
+        #main-navigation {
+            background: #E8D9C8;
+            border-top: 1px solid #D5C3AE;
+            border-bottom: 1px solid #D5C3AE;
+            margin-bottom: 20px;
+            height: 40px;
+        }
+
+        .outer-menu-item {
+            float: left;
+            position: relative;
+        }
+
+        .outer-menu-item:hover {
+            background: #A98A6C;
+            color: white;
+        }
+
+        .menu-title {
+            display: block;
+            height: 30px;
+            line-height: 30px;
+            text-align: center;
+            padding: 5px 20px;
+        }
+
+        .inner-menu {
+            display: none;
+            position: absolute;
+            top: 40px;
+            left: 0;
+            width: 100%;
+            background: white;
+            box-shadow: 0 2px 6px rgba(100, 100, 100, 0.3);
+            z-index: 1000;
+            text-align: center;
+        }
+
+        .inner-menu-item > a {
+            display: block;
+            padding: 10px;
+            color: #79583E;
+            font-size: 13px;
+        }
+
+        .inner-menu-item > a:hover {
+            background: #A98A6C;
+            color: white;
+        }
+    </style>
+
+    <!-- 5. 검색창 -->
+    <style>
+        .search-bar {
+            padding: 7px;
+        }
+
+        .input-search {
+            width: 180px;
+            height: 24px;
+            padding-left: 10px;
+            border: 1px solid #D5C3AE;
+            border-radius: 15px;
+        }
+    </style>
+
+    <!-- 6. 본문 구성 -->
+    <style>
+        #content {
+            overflow: hidden;
+        }
+
+        #main-section {
+            float: left;
+            width: 710px;
+        }
+
+        #main-aside {
+            float: right;
+            width: 200px;
+        }
+
+        article {
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid #E8D9C8;
+            border-radius: 10px;
+            background: white;
+        }
+
+        .article-title {
+            font-size: 23px;
+            color: #79583E;
+            margin-bottom: 10px;
+        }
+
+        .article-date {
+            font-size: 13px;
+            color: #A18A75;
+            margin-bottom: 15px;
+        }
+
+        .article-body {
+            font-size: 14px;
+            line-height: 1.8;
+        }
+
+        .article-body img {
+            width: 430px;
+            height: 280px;
+            object-fit: cover;
+            margin-bottom: 15px;
+            border-radius: 10px;
+        }
+
+        .diary-item {
+            padding: 15px;
+            margin-top: 15px;
+            background: #FAF5EE;
+            border-radius: 8px;
+        }
+
+        .diary-title {
+            color: #79583E;
+            font-size: 18px;
+            margin-bottom: 10px;
+            overflow-wrap: anywhere;
+        }
+
+        .diary-content {
+            font-size: 14px;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .diary-category {
+            color: #A18A75;
+            font-size: 12px;
+            margin-bottom: 8px;
+        }
+    </style>
+
+    <!-- 7. 일기 작성 양식 -->
+    <style>
+        input, select, textarea {
+            padding: 8px;
+            border: 1px solid #D5C3AE;
+            border-radius: 5px;
+        }
+
+        #diary-title, #diary-content {
+            width: 95%;
+            margin-bottom: 10px;
+        }
+
+        #diary-category, #category-filter {
+            margin-bottom: 15px;
+        }
+
+        textarea {
+            height: 100px;
+        }
+
+        button {
+            background: #A98A6C;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            padding: 10px 20px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #79583E;
+        }
+
+        #message {
+            color: #C05050;
+            font-size: 13px;
+            margin: 10px 0;
+        }
+
+        #empty-message {
+            display: none;
+            color: #A18A75;
+            text-align: center;
+            padding: 20px;
+        }
+    </style>
+
+    <!-- 8. 사이드바 및 푸터 -->
+    <style>
+        .aside-list {
+            padding: 15px;
+            margin-bottom: 20px;
+            background: #F5EBDF;
+            border-radius: 10px;
+        }
+
+        .aside-list h3 {
+            font-size: 16px;
+            color: #79583E;
+            margin-bottom: 10px;
+        }
+
+        .aside-list p {
+            font-size: 13px;
+            line-height: 1.8;
+        }
+
+        .aside-list li {
+            font-size: 13px;
+            padding: 5px;
+            color: #79583E;
+        }
+
+        .pet-icon {
+            font-size: 60px;
+            text-align: center;
+        }
+
+        #main-footer {
+            text-align: center;
+            padding: 20px;
+            font-size: 13px;
+            color: #A18A75;
+        }
+    </style>
+
+    <!-- jQuery 라이브러리 -->
+    <script src="https://code.jquery.com/jquery-3.6.4.js"></script>
+
+    <script>
+        $(document).ready(function () {
+
+            // 교재 예제의 드롭다운 메뉴
+            $('.outer-menu-item').hover(function () {
+                $(this).find('.inner-menu').show();
+            }, function () {
+                $(this).find('.inner-menu').hide();
+            });
+
+            // 검색어와 카테고리에 맞는 일기만 보여주는 함수
+            function filterDiary() {
+
+                let keyword = $('#search-input').val();
+                let category = $('#category-filter').val();
+
+                $('.diary-item').each(function () {
+
+                    let title = $(this).find('.diary-title').text();
+                    let type = $(this).find('.diary-category').text();
+
+                    if (title.includes(keyword) &&
+                        (category == '전체' || type == category)) {
+
+                        $(this).show();
+
+                    } else {
+
+                        $(this).hide();
+                    }
+                });
+
+                // 검색 결과가 없는 경우
+                if ($('.diary-item:visible').length == 0) {
+                    $('#empty-message').show();
+                } else {
+                    $('#empty-message').hide();
+                }
+            }
+
+            // 이벤트 1 : input
+            // 선택자 : #search-input
+            // 검색어를 입력하면 일기 목록이 변경됨
+            $('#search-input').on('input', function () {
+                filterDiary();
+            });
+
+            // 이벤트 2 : change
+            // 선택자 : #category-filter
+            // 카테고리를 선택하면 해당 일기만 표시됨
+            $('#category-filter').on('change', function () {
+                filterDiary();
+            });
+
+            // 이벤트 3 : click
+            // 선택자 : #add-btn
+            // 등록 버튼을 클릭하면 새로운 일기가 추가됨
+            $('#add-btn').on('click', function () {
+
+                let title = $('#diary-title').val().trim();
+                let content = $('#diary-content').val().trim();
+                let category = $('#diary-category').val();
+
+                // 빈 값 또는 공백 입력 검사
+                if (title == '' || content == '' || category == '') {
+                    $('#message').text('모든 항목을 입력해 주세요.');
+                    return;
+                }
+
+                // 제목 글자 수 검사
+                if (title.length > 30) {
+                    $('#message').text('제목은 30자 이내로 작성해 주세요.');
+                    return;
+                }
+
+                // 내용 글자 수 검사
+                if (content.length > 300) {
+    $('#message').text('내용은 300자 이내로 작성해 주세요.');
+    return;
+}
+                // 새로운 일기 영역 생성
+                let item = $('<div>').addClass('diary-item');
+
+                // 입력한 내용을 HTML이 아닌 텍스트로 표시
+                item.append(
+                    $('<p>').addClass('diary-category').text(category)
+                );
+
+                item.append(
+                    $('<h3>').addClass('diary-title').text(title)
+                );
+
+                item.append(
+                    $('<p>').addClass('diary-content').text(content)
+                );
+
+                // 일기 목록에 추가
+                $('#diary-list').append(item);
+
+                // 입력창 초기화
+                $('#diary-title').val('');
+                $('#diary-content').val('');
+                $('#diary-category').val('');
+
+                // 검색 조건 초기화
+                $('#search-input').val('');
+                $('#category-filter').val('전체');
+
+                $('#message').text('');
+
+                filterDiary();
+
+                alert('성장일기가 등록되었습니다.');
+            });
+        });
+    </script>
+</head>
+
+<body>
+    <div id="page-wrapper">
+
+        <!-- 헤더 -->
+        <header id="main-header">
+            <hgroup>
+                <h1 class="master-title">🐾 Paw Diary</h1>
+                <h2 class="master-description">
+                    작은 발자국으로 채워가는 소중한 하루
+                </h2>
+            </hgroup>
+        </header>
+
+        <!-- 상단 드롭다운 메뉴 -->
+        <nav id="main-navigation">
+
+            <div class="pull-left">
+                <ul class="outer-menu">
+
+                    <li class="outer-menu-item">
+                        <span class="menu-title">성장일기</span>
+
+                        <ul class="inner-menu">
+                            <li class="inner-menu-item">
+                                <a href="#write-section">일기 작성</a>
+                            </li>
+                            <li class="inner-menu-item">
+                                <a href="#list-section">일기 목록</a>
+                            </li>
+                        </ul>
+                    </li>
+
+                    <li class="outer-menu-item">
+                        <span class="menu-title">반려동물</span>
+
+                        <ul class="inner-menu">
+                            <li class="inner-menu-item">
+                                <a href="#pet-profile">반려동물 소개</a>
+                            </li>
+                            <li class="inner-menu-item">
+                                <a href="#category-section">활동 종류</a>
+                            </li>
+                        </ul>
+                    </li>
+
+                    <li class="outer-menu-item">
+                        <span class="menu-title">추억보관함</span>
+
+                        <ul class="inner-menu">
+                            <li class="inner-menu-item">
+                                <a href="#list-section">나의 기록</a>
+                            </li>
+                        </ul>
+                    </li>
+
+                </ul>
+            </div>
+
+            <!-- 검색창 -->
+            <div class="pull-right">
+                <div class="search-bar">
+                    <input type="text"
+                           class="input-search"
+                           id="search-input"
+                           placeholder="일기 제목 검색">
+                </div>
+            </div>
+
+        </nav>
+
+        <div id="content">
+
+            <!-- 메인 본문 -->
+            <section id="main-section">
+
+                <!-- 일기 작성 영역 -->
+                <article id="write-section">
+
+                    <h1 class="article-title">✏️ 오늘의 성장일기</h1>
+
+                    <p class="article-body">
+                        반려동물과 함께한 소중한 순간을 기록해 보세요.
+                    </p>
+
+                    <br>
+
+                    <p>카테고리</p>
+
+                    <select id="diary-category">
+                        <option value="">선택하세요</option>
+                        <option value="일상">일상</option>
+                        <option value="산책">산책</option>
+                        <option value="건강">건강</option>
+                        <option value="성장">성장</option>
+                    </select>
+
+                    <p>제목</p>
+
+                    <input type="text"
+                           id="diary-title"
+                           placeholder="제목을 입력하세요.">
+
+                    <p>일기 내용</p>
+
+                    <textarea id="diary-content"
+                              placeholder="오늘은 어떤 일이 있었나요?"></textarea>
+
+                    <p id="message"></p>
+
+                    <button type="button" id="add-btn">
+                        일기 등록
+                    </button>
+
+                </article>
+
+                <!-- 일기 목록 영역 -->
+                <article id="list-section">
+
+                    <h1 class="article-title">📖 우리의 추억</h1>
+
+                    <select id="category-filter">
+                        <option value="전체">전체 기록</option>
+                        <option value="일상">일상</option>
+                        <option value="산책">산책</option>
+                        <option value="건강">건강</option>
+                        <option value="성장">성장</option>
+                    </select>
+
+                    <div id="diary-list">
+
+                        <!-- 예시 일기 1 -->
+                        <div class="diary-item">
+
+                            <p class="diary-category">산책</p>
+
+                            <h3 class="diary-title">
+                                오늘도 즐거운 산책
+                            </h3>
+
+                            <p class="diary-content">
+                                공원에서 신나게 뛰어놀았다.
+                                집에 돌아와 간식도 맛있게 먹었다.
+                            </p>
+
+                        </div>
+
+                        <!-- 예시 일기 2 -->
+                        <div class="diary-item">
+
+                            <p class="diary-category">성장</p>
+
+                            <h3 class="diary-title">
+                                새로운 개인기를 배운 날
+                            </h3>
+
+                            <p class="diary-content">
+                                오늘은 앉아와 기다려를 연습했다.
+                                조금씩 성장하는 모습이 기특하다.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                    <p id="empty-message">
+                        해당하는 성장일기가 없습니다.
+                    </p>
+
+                </article>
+
+            </section>
+
+            <!-- 사이드바 -->
+            <aside id="main-aside">
+
+                <div class="aside-list" id="pet-profile">
+
+                    <div class="pet-icon">🐶</div>
+
+                    <h3>우리의 소중한 가족</h3>
+
+                    <p>
+                        반려동물과 함께하는<br>
+                        행복한 일상을 기록합니다.
+                    </p>
+
+                </div>
+
+                <div class="aside-list" id="category-section">
+
+                    <h3>기록 카테고리</h3>
+
+                    <ul>
+                        <li>🏠 일상</li>
+                        <li>🌳 산책</li>
+                        <li>💊 건강</li>
+                        <li>🌱 성장</li>
+                    </ul>
+
+                </div>
+
+                <div class="aside-list">
+
+                    <h3>오늘의 한마디</h3>
+
+                    <p>
+                        반려동물에게는 평범한 하루도
+                        소중한 추억이 될 수 있습니다.
+                    </p>
+
+                </div>
+
+            </aside>
+
+        </div>
+
+        <!-- 푸터 -->
+        <footer id="main-footer">
+            Paw Diary - 반려동물 성장일기
+        </footer>
+
+    </div>
+</body>
+</html>

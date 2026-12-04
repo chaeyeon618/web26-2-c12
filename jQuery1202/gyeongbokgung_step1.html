@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>경복궁 문화유산 탐방 앱</title>
+
+  <!-- jQuery Mobile 1.4.5 CSS -->
+  <link rel="stylesheet" href="https://code.jquery.com/mobile/1.4.5/jquery.mobile-1.4.5.min.css">
+  <!-- jQuery 1.11.1 → jQuery Mobile 1.4.5 순서로 불러와야 함 -->
+  <script src="https://code.jquery.com/jquery-1.11.1.min.js"></script>
+  <script src="https://code.jquery.com/mobile/1.4.5/jquery.mobile-1.4.5.min.js"></script>
+
+  <style>
+    /* 헤더·푸터 색상 (단청 느낌의 짙은 녹색) */
+    .ui-header, .ui-footer {
+      background: #173f3a !important;
+      border-color: #173f3a !important;
+      color: #fff !important;
+      text-shadow: none !important;
+    }
+    .ui-footer h4 { font-size: 0.8em; }
+
+    /* 홈 화면 대표 영역 */
+    .hero {
+      background: linear-gradient(180deg, #a9d3e8 0%, #dbeef5 60%, #8fae9f 100%);
+      border-radius: 12px;
+      padding: 60px 16px 18px;
+      color: #fff;
+      text-shadow: 0 1px 3px rgba(0,0,0,0.5);
+      margin-bottom: 14px;
+    }
+    .hero h2 { margin: 0 0 4px; font-size: 1.3em; }
+    .hero p  { margin: 0; font-size: 0.85em; }
+
+    .guide { color: #666; font-size: 0.9em; line-height: 1.6; }
+
+    /* 소개 화면 본문 */
+    .palace-summary {
+      background: #f5f3ec;
+      border-left: 4px solid #8b2e2e;
+      padding: 10px 12px;
+      margin-bottom: 14px;
+      line-height: 1.6;
+    }
+    .ui-collapsible-content p,
+    .ui-collapsible-content li { line-height: 1.6; }
+  </style>
+</head>
+<body>
+
+  <!-- ===================== 홈 화면 ===================== -->
+  <div data-role="page" id="home">
+
+    <div data-role="header" data-position="fixed">
+      <h1>경복궁 문화유산 탐방 앱</h1>
+    </div>
+
+    <div role="main" class="ui-content">
+      <div class="hero">
+        <h2>서울의 궁궐, 모바일로 탐방하기</h2>
+        <p>이미지·영상·오디오를 다루는 jQuery Mobile 실습</p>
+      </div>
+
+      <p class="guide">목록에서 탐방할 콘텐츠를 선택하세요.</p>
+
+      <!-- 메뉴: listview -->
+      <ul data-role="listview" data-inset="true">
+        <li data-role="list-divider">탐방 메뉴</li>
+        <li>
+          <a href="#intro" data-transition="slide">
+            <h2>궁궐 소개</h2>
+            <p>역사 · 건축물 · 관람 예절</p>
+          </a>
+        </li>
+        <!-- 다음 단계에서 영상 · 음악 · 갤러리 메뉴 추가 예정 -->
+      </ul>
+    </div>
+
+    <div data-role="footer" data-position="fixed">
+      <h4>경복궁 문화유산 탐방 · jQuery Mobile 1단계 실습</h4>
+    </div>
+  </div>
+
+  <!-- ===================== 소개 화면 ===================== -->
+  <div data-role="page" id="intro">
+
+    <div data-role="header" data-position="fixed">
+      <a href="#home" data-icon="back" data-direction="reverse">홈</a>
+      <h1>궁궐 소개</h1>
+    </div>
+
+    <div role="main" class="ui-content">
+      <div class="palace-summary">
+        <strong>경복궁(景福宮)</strong>은 조선 왕조의 법궁(정궁)으로,
+        서울 종로구에 있는 조선의 대표 궁궐입니다.
+      </div>
+
+      <!-- 역사 · 건축물 · 관람 예절 : collapsible-set -->
+      <div data-role="collapsible-set" data-inset="true">
+
+        <div data-role="collapsible" data-collapsed="false">
+          <h3>역사</h3>
+          <ul>
+            <li>1395년(태조 4년) 조선의 첫 법궁으로 창건되었습니다.</li>
+            <li>'경복(景福)'은 "큰 복을 누리라"는 뜻으로 정도전이 지은 이름입니다.</li>
+            <li>1592년 임진왜란 때 불타 오랫동안 폐허로 남았습니다.</li>
+            <li>1867년 흥선대원군 주도로 중건되었습니다.</li>
+            <li>일제강점기에 많은 전각이 헐렸고, 1990년부터 복원 사업이 진행 중입니다.</li>
+          </ul>
+        </div>
+
+        <div data-role="collapsible">
+          <h3>건축물</h3>
+          <ul>
+            <li><strong>광화문</strong> – 경복궁의 정문</li>
+            <li><strong>근정전</strong> – 즉위식·조회 등 국가 의식을 치르던 정전(국보)</li>
+            <li><strong>사정전</strong> – 왕이 일상 업무를 보던 편전</li>
+            <li><strong>강녕전 · 교태전</strong> – 왕과 왕비의 생활 공간(침전)</li>
+            <li><strong>경회루</strong> – 연회와 외국 사신 접대를 위한 누각(국보)</li>
+            <li><strong>향원정</strong> – 연못 가운데 섬에 세운 육각형 정자</li>
+          </ul>
+        </div>
+
+        <div data-role="collapsible">
+          <h3>관람 예절</h3>
+          <ul>
+            <li>전각 안이나 출입이 통제된 곳에는 들어가지 않습니다.</li>
+            <li>기둥 · 문 · 단청 등 문화유산을 만지거나 기대지 않습니다.</li>
+            <li>궁 안에서는 음식물 섭취와 흡연을 하지 않습니다.</li>
+            <li>큰 소리를 내지 않고 다른 관람객을 배려합니다.</li>
+            <li>쓰레기는 되가져가고, 지정된 관람로를 이용합니다.</li>
+          </ul>
+        </div>
+
+      </div>
+
+      <a href="#home" class="ui-btn ui-corner-all ui-icon-home ui-btn-icon-left"
+         data-direction="reverse">홈으로 돌아가기</a>
+    </div>
+
+    <div data-role="footer" data-position="fixed">
+      <h4>경복궁 문화유산 탐방 · jQuery Mobile 1단계 실습</h4>
+    </div>
+  </div>
+
+</body>
+</html>
